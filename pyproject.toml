@@ -1,0 +1,40 @@
+[project]
+name = "shiraj-ai"
+version = "0.2.0"
+description = "Discord bot mimicking Shiraj (son of Miraj), powered by Google Gemini."
+readme = "README.md"
+authors = [
+    { name = "Sakeeb", email = "89086878+sak33b@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "discord-py>=2.7.1",
+    "google-genai>=3.6.1",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+shiraj-ai = "shiraj_ai:main"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

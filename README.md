@@ -1,44 +1,85 @@
 <h1 align="center">
-    <span>meerajGPT</span>
-  <img width="auto" height="50px" src="asset/p.png"/>
+  <span>shiraj-AI</span>
+  <img width="auto" height="50px" src="asset/p.png" />
 </h1>
 
-## What is meerajGPT?
-
-<p align="center"><i> 
-meerajGPT is a Discord bot to give everyone access to a QnA based large language model. 
+<p align="center"><i>
+A Discord friend-mimicry bot starring <strong>Shiraj</strong> (son of Miraj), powered by Google Gemini and <code>discord.py</code> 2.7+.
 </i></p>
 
-meerajGPT  is written in Python that uses the [OpenAI API](https://platform.openai.com/docs/api-reference) to have QnA in a predefined discord channel with the `gpt-3.5-turbo` model.
+## Features
 
-This bot uses the [OpenAI Python Library](https://github.com/openai/openai-python) and [discord.py](https://discordpy.readthedocs.io/).
+- **Async Google GenAI (`google-genai`)**: Uses `gemini-3.5-flash-lite` (with automatic fallback across `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-3.1-flash-lite`, and `gemini-3-flash-preview` via `GEMINI_FALLBACK_MODELS`) asynchronously via `client.aio.models.generate_content` with `ThinkingConfig(thinking_level=...)` and graceful `429`/`503` handling.
+- **Custom Friend Persona + Memory**: Loads your custom `persona.md` (gitignored so personal inside jokes stay private; falls back to `persona.example.md`) and keeps rolling multi-turn context per channel or DM.
+- **Hybrid Discord UX (`discord.py >= 2.7.1`)**:
+  - Chat naturally in your configured channel (`#talk_with_shiraj` by default), start a message with `?` for a private DM reply, `@mention` the bot in any channel, or DM it directly.
+  - Slash commands (`/ask`, `/reset`, `/status`), with optional personal **User-Installable App** support when `ENABLE_USER_INSTALL=true` (for public bots).
+  - `/status` rendered with **Discord Components V2** (`discord.ui.LayoutView`).
+- **Safe & Resilient**: Chunked replies (`<= 2000` characters), typing indicators, structured logging, safe handling of empty/attachment-only messages, and `.env` credential management managed by `uv`.
 
+---
 
 ## Setup
 
+### 1. Prerequisites
+- [uv](https://docs.astral.sh/uv/) (`>= 0.13`)
+- Python `3.12+` (managed automatically by `uv`)
+- A [Google AI Studio](https://aistudio.google.com/) API key for Gemini (`gemini-3.5-flash-lite` and Gemini 3.x fallbacks)
+- A [Discord Developer Portal](https://discord.com/developers/applications) application & bot token
 
-1. Go to https://platform.openai.com/account/api-keys, create a new API key, and fill in `OPENAI_KEY` variable in [responses.py](https://github.com/sak33b/meerajGPT/blob/main/responses.py) or set it as environment variable.
-1. Create your own Discord application at https://discord.com/developers/applications
-1. Go to the Bot tab and click "Add Bot"
-    - Click "Reset Token" and fill in `TOKEN` in [bot.py](https://github.com/sak33b/meerajGPT/blob/main/bot.py)
-    - Disable "Public Bot" unless you want your bot to be visible to everyone
-    - Enable "Message Content Intent" under "Privileged Gateway Intents"
-1. Copy the  server name you want to allow your bot to be used in into `CHAT_CHANNEL`
-1. Install dependencies and run the bot
-    ```
-    pip install -r requirements.txt
-    python main.py
-    ```
-    Note: make sure you are using Python 3.9+ (check with python --version)
+### 2. Install Dependencies
+```powershell
+uv sync --all-groups
+```
 
-## FAQ
+### 3. Configure `.env` & `persona.md`
+1. Copy `.env.example` to `.env`:
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+2. Fill in `DISCORD_TOKEN` and `GEMINI_API_KEY` inside `.env`.
+   - Optionally set `DISCORD_GUILD_ID` during development so slash commands sync instantaneously to your test server instead of waiting for global propagation.
+   - Optionally set `DISCORD_CHANNEL_ID` (takes precedence over `DISCORD_CHANNEL_NAME=talk_with_shiraj`).
+   - Adjust `GEMINI_THINKING_LEVEL` (`minimal`, `low`, `medium`, `high` — `minimal` automatically upgrades to `low` on non-lite fallback models).
+3. Customize `persona.md` (already gitignored—copy from `persona.example.md` if missing) with Shiraj's jokes, slang, and lore.
 
-> Why isn't my bot responding to commands?
+### 4. Discord Developer Portal Settings
+1. Under **Bot**:
+   - Enable **Message Content Intent** under *Privileged Gateway Intents* (required for unmentioned messages in `#talk_with_shiraj`; `/ask`, `@mentions`, and DMs work even if `ENABLE_MESSAGE_CONTENT_INTENT=false`).
+2. Under **Installation** (for private vs. public apps):
+   - For a **private bot** (**Public Bot** OFF): set **Install Link** to **None**, leave only **Guild Install** enabled, keep `ENABLE_USER_INSTALL=false` in `.env`, and invite via **OAuth2 → URL Generator** (`Guild Install`, scopes `bot` + `applications.commands`).
+   - For a **public bot** with personal DMs across servers: turn **Public Bot** ON, enable **User Install** alongside **Guild Install**, and set `ENABLE_USER_INSTALL=true` in `.env` (with `DISCORD_GUILD_ID` blank).
+3. Ensure the bot has channel permissions: **View Channels**, **Send Messages**, **Send Messages in Threads**, and **Read Message History**.
 
-Ensure that the channels your bots have access to allow the bot to have these permissions.
-- Send Messages
-- Send Messages in Threads
-- Create Public Threads
-- Manage Threads
-- Read Message History
-- Use Application Commands
+---
+
+## Running the Bot
+
+```powershell
+uv run shiraj-ai
+```
+
+Or run as a Python module:
+
+```powershell
+uv run python -m shiraj_ai
+```
+
+### Ways to Talk to Shiraj
+- **Dedicated channel (`#talk_with_shiraj`)**: Send any message; prefix with `?` (e.g., `?secret question`) to get the reply in your DMs.
+- **Anywhere in a server**: `@shiraj-AI <message>` or reply directly to one of Shiraj's messages.
+- **Direct Messages**: Message the bot directly.
+- **Slash Commands**:
+  - `/ask prompt [private]` — Ask Shiraj anything (optionally ephemeral).
+  - `/reset` — Clear Shiraj's rolling short-term memory for the current channel or DM.
+  - `/status` — View active model, thinking level, persona source, and memory turns.
+
+---
+
+## Development
+
+```powershell
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest -v
+```

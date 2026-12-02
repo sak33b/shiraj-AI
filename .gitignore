@@ -1,0 +1,19 @@
+# Secrets & local environment config
+.env
+.env.*
+!.env.example
+
+# Personal friend persona (copy from persona.example.md)
+persona.md
+
+# Python / uv environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+*.log
+dist/
+build/
+*.egg-info/
